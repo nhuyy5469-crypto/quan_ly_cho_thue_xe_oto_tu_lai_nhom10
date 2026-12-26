@@ -1,0 +1,32 @@
+PASS 1 Dữ liệu mẫu 6 xe
+PASS 2 Khoảng giao nhau
+PASS 3 Hai lịch kề ngày không trùng
+PASS 4 Biển số trùng
+PASS 5 Số chỗ không hợp lệ
+PASS 6 SĐT không hợp lệ
+PASS 7 GPLX trùng
+PASS 8 Chặn lịch thuê trùng
+PASS 9 Chặn lịch bảo dưỡng trùng
+PASS 10 Ngày kết thúc không hợp lệ
+PASS 11 Đặt trong quá khứ
+PASS 12 Tiền cọc vượt dự kiến
+PASS 13 Tổng tiền 1 ngày
+PASS 14 Đơn giá hợp đồng không đổi
+PASS 15 Giao xe
+PASS 16 Không hủy hợp đồng đã giao
+PASS 17 Trả cùng ngày + phụ phí
+PASS 18 Khấu trừ cọc
+PASS 19 Bảo toàn lịch sử xe
+PASS 20 Bảo toàn lịch sử khách
+PASS 21 Bảo dưỡng không chồng lịch thuê
+PASS 22 Hủy hợp đồng giải phóng lịch
+PASS 23 Trạng thái bảo dưỡng
+PASS 24 Hoàn tất bảo dưỡng giải phóng xe
+PASS 25 Đọc lại hợp đồng đã lưu
+PASS 26 Đọc lại đơn giá xe đã sửa
+PASS 27 Escape CSV
+PASS 28 Chặn công thức CSV
+PASS 29 Tính tiền trả trễ 4 ngày
+PASS 30 Khởi tạo và render 6 màn hình Swing
+PASS 31 Nhân viên không có quyền báo cáo
+ALL 31 CHECKS PASSED

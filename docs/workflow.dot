@@ -1,0 +1,9 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="white",pad=".1",nodesep=".3",ranksep=".35"];
+ node [shape=box,style="rounded,filled",color="#31566b",fillcolor="#eef5fa",fontname="DejaVu Sans",fontsize=11];
+ edge [fontname="DejaVu Sans",fontsize=10,color="#31566b"];
+ a [label="Nhập xe, khách, ngày, tiền cọc"]; b [shape=diamond,label="Dữ liệu hợp lệ?"];
+ c [shape=diamond,label="Xe còn trống?"]; err [label="Thông báo lỗi\nKhông thay đổi dữ liệu",fillcolor="#fbe9e0"];
+ d [label="Lưu hợp đồng ĐÃ ĐẶT"]; e [label="Giao xe → ĐANG THUÊ"]; f [label="Nhận trả, tính tiền → ĐÃ TRẢ"]; g [label="Hủy → ĐÃ HỦY"];
+ a->b; b->c [label="Có"];b->err [label="Không"];c->err [label="Không"];c->d [label="Có"];d->e;d->g;e->f;
+}
