@@ -1,9 +1,12 @@
 @echo off
 cd /d "%~dp0"
-if not exist build\classes mkdir build\classes
-if not exist dist mkdir dist
-javac -encoding UTF-8 -d build\classes src\main\java\vn\autorent\*.java
-if errorlevel 1 goto end
-jar --create --file dist\AutoRent.jar --main-class vn.autorent.App -C build\classes .
-:end
+if exist out rmdir /s /q out
+mkdir out
+javac -encoding UTF-8 -cp "lib/*" -d out src\vn\autorent\App.java src\vn\autorent\model\*.java src\vn\autorent\util\*.java src\vn\autorent\dao\*.java src\vn\autorent\ui\*.java
+if errorlevel 1 (
+    echo Bien dich that bai.
+    pause
+    exit /b 1
+)
+echo Bien dich thanh cong.
 pause

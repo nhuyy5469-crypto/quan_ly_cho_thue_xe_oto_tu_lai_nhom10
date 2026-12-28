@@ -1,64 +1,91 @@
-# AutoRent — Phần mềm quản lý cho thuê ô tô tự lái bằng Java
+# AutoRent — Quản lý cho thuê ô tô tự lái (Java Swing + JDBC)
 
-Bản đồ án desktop tiếng Việt, chạy đơn người dùng; JDK/JRE 21. Bản mặc định không cần Internet, IDE hay MySQL.
+Ứng dụng desktop đơn giản dùng **Java 21**, **Java Swing**, **JDBC thuần** và **MySQL 8**. Không dùng Maven, Spring, Hibernate hay thư viện giao diện ngoài.
 
-## 1. Cách chạy trên Windows
-1. Cài **JDK 21** (không chỉ Java 8); kiểm tra bằng `java -version` trong CMD. Kiểm tra PATH nếu lệnh không nhận.
-2. Giải nén **toàn bộ** ZIP vào một thư mục có quyền ghi.
-3. Mở thư mục AutoRentJava, nhấp đúp `run.bat` hoặc mở CMD tại thư mục đó và chạy `java -jar dist\AutoRent.jar`.
-4. Đăng nhập: `admin / admin123` (quản trị); `staff / staff123` (nhân viên).
-5. Lần đầu chạy, chương trình tự tạo dữ liệu giả lập theo ngày hiện tại. Dữ liệu được lưu ở `data/autorent.tsv`. Sao lưu tệp khi đóng ứng dụng; đổi tên tệp khi ứng dụng đã đóng nếu muốn tạo bộ demo mới.
+## 1. Cấu trúc thư mục
 
-Linux/macOS có desktop: `sh run.sh`. Không chạy hai phiên dùng chung một tệp/database.
-
-## 2. Hướng dẫn demo 5–7 phút
-- Kiểm tra tổng quan 6 xe, 3 khách hàng, hợp đồng đã đặt/đang thuê/đã trả và 1 lịch bảo dưỡng.
-- Quản lý ô tô: thêm xe với biển số duy nhất, 5 chỗ, giá 750000. Thử nhập biển số trùng.
-- Khách hàng: thêm tên, điện thoại, GPLX giả lập.
-- Đặt xe: chọn xe vừa thêm, khách mới, ngày hôm nay đến ngày mai, cọc 200000. Thử đặt cùng xe, cùng khoảng ngày: hệ thống phải từ chối.
-- Chọn hợp đồng mới > Giao xe (đúng ngày hôm nay) > Trả xe; ngày hôm nay, phụ phí 100000.
-- Với giá 750000, tổng thực tế 850000, sau trừ cọc còn 650000. Chọn Chi tiết kiểm tra.
-- Tạo lịch bảo dưỡng hôm nay đến ngày mai cho xe khác đang trống. Thử đặt thuê trùng, sau đó bắt đầu/hoàn tất lịch.
-- Báo cáo: doanh thu theo hợp đồng đã trả, xuất CSV. Khởi động lại để kiểm tra dữ liệu.
-
-## 3. Quy tắc
-- Ngày nhập yyyy-MM-dd. Khoảng lịch [ngày bắt đầu, ngày kết thúc), hai khoảng tiếp giáp không trùng.
-- Tiền thuê = số ngày (ít nhất 1) × đơn giá tại lúc đặt + phụ phí. Trả sớm/trễ tính theo số ngày thực tế, tối thiểu 1. Tiền cọc được khấu trừ, số dư âm là hoàn lại. Hủy hợp đồng chỉ trước giao; việc hoàn cọc thực tế nằm ngoài hệ thống.
-- Không đặt trong quá khứ. Không giao sớm hoặc muộn; cần hủy và đặt lại nếu đổi lịch. Xe chưa trả hoặc chưa hoàn tất bảo dưỡng không thể giao.
-- Xe và khách đã có lịch sử không bị xóa. Các khoản tiền sử dụng số nguyên long, không sử dụng float.
-- Báo cáo tổng giá trị hợp đồng đã trả, không phải số tiền đã đối soát.
-- Tài khoản demo chỉ để minh họa phân quyền giao diện, không dùng trong sản xuất.
-
-## 4. Mã nguồn
-- App.java: khởi tạo, đăng nhập, chọn lưu trữ.
-- Model.java: thực thể và trạng thái.
-- RentalService.java: kiểm tra dữ liệu, lịch, chuyển trạng thái, tính toán.
-- MainView.java: 6 màn hình Swing, biểu mẫu, bảng, tìm kiếm và xuất CSV.
-- Repository.java: FileRepository và JdbcRepository.
-- SmokeTest.java: 31 kiểm tra tự động, tạo ảnh kết xuất giao diện từ Swing.
-- database/schema.sql: thiết kế quan hệ MySQL.
-- docs/screens/: 6 ảnh kết xuất thực tế từ JPanel trong môi trường headless; không phải ảnh chụp tương tác hệ điều hành.
-- docs/test-results.txt: kết quả chạy kiểm thử.
-
-Biên dịch lại: Windows `build.bat`, Linux/macOS `sh build.sh`. Kiểm thử: `test.bat` hoặc `sh test.sh` (cần JDK 21). Có thể mở thư mục nguồn trong IntelliJ IDEA/Eclipse/NetBeans và chọn main class vn.autorent.App. Dự án không cần Maven.
-
-## 5. MySQL qua JDBC (tùy chọn)
-Đã viết repository và schema; chưa kiểm thử kết nối MySQL thực do không có máy chủ/driver MySQL trong môi trường xây dựng. Chế độ File I/O là chế độ đã kiểm thử.
-
-1. Cài MySQL Server 8.0 và chạy database/schema.sql trong MySQL Workbench hoặc mysql client.
-2. Tạo user riêng chỉ có quyền trên database autorent; không dùng database có dữ liệu thật vì repository ghi toàn bộ snapshot trong transaction.
-3. Lấy MySQL Connector/J tương thích với JDK 21, đặt file jar vào thư mục lib/ và chỉnh đúng tên.
-4. Windows CMD (ví dụ; thay user/password và tên jar thực tế):
-
-```bat
-set AUTORENT_DB_URL=jdbc:mysql://localhost:3306/autorent
-set AUTORENT_DB_USER=autorent_user
-set AUTORENT_DB_PASSWORD=YOUR_PASSWORD
-java -cp "dist/AutoRent.jar;lib/mysql-connector-j.jar" vn.autorent.App
+```text
+AutoRentJava/
+├── database/
+│   └── schema.sql                # Tạo database autorent, 4 bảng và dữ liệu mẫu
+├── lib/                          # Đặt file mysql-connector-j-x.x.x.jar vào đây
+├── src/vn/autorent/
+│   ├── App.java                  # Hàm main khởi chạy ứng dụng
+│   ├── model/                    # 4 lớp thực thể: Car, Customer, Rental, Maintenance
+│   ├── dao/                      # 4 lớp DAO chứa toàn bộ SQL (PreparedStatement)
+│   ├── ui/                       # MainFrame và 4 panel CRUD
+│   └── util/
+│       └── DBConnection.java     # Cấu hình kết nối MySQL và chuyển mã lỗi SQL
+├── build.bat                     # Biên dịch trên Windows
+├── run.bat                       # Chạy chương trình trên Windows
+└── README.md
 ```
 
-Linux/macOS: dùng export các biến môi trường, classpath phân cách bằng ':'.
-Không lưu mật khẩu thật vào source. Lần đầu, nếu app_meta chưa khởi tạo, tạo dữ liệu mẫu. Không chuyển tự động dữ liệu File I/O sang SQL. JDBC được thiết kế cho một phiên sử dụng, không đảm bảo đồng thời nhiều người dùng. 
+## 2. Cơ sở dữ liệu (`autorent`)
 
-## 6. Giới hạn và hướng phát triển
-Đây là đồ án học tập, chưa xác minh GPLX thật, không có thanh toán trực tuyến, không có quản lý chữ ký hợp đồng, bảo mật xác thực cấp sản xuất hoặc locking giữa nhiều phiên. Cần bổ sung đăng nhập băm mật khẩu, phân quyền trong service, giao dịch từng bản ghi và kiểm soát đồng thời trước triển khai thực tế. Giao diện Swing đã được khởi tạo/kết xuất tự động; cần demo thao tác chuột trên Windows có desktop.
+Gồm 4 bảng có `id` tự tăng (`AUTO_INCREMENT`), khóa ngoại liên kết và `UNIQUE` cho `plate`, `license`:
+- `cars(id, plate, name, seats, rate)`
+- `customers(id, name, phone, license)`
+- `rentals(id, car_id, customer_id, start_date, end_date, deposit, total, status)`
+- `maintenance(id, car_id, start_date, end_date, description, status)`
+
+Mỗi thao tác thêm/sửa/xóa trong tầng `dao/` đều dùng `PreparedStatement`, `try-with-resources` và tác động đúng 1 dòng (`INSERT`, `UPDATE ... WHERE id = ?`, `DELETE FROM ... WHERE id = ?`).
+
+## 3. Hướng dẫn cài đặt và chạy trên Windows
+
+### Bước 1: Cài JDK 21 và MySQL 8
+1. Cài **JDK 21** (ví dụ Eclipse Temurin 21) và thêm vào biến môi trường `PATH`.
+   Kiểm tra bằng CMD:
+   ```bat
+   java -version
+   javac -version
+   ```
+2. Cài **MySQL Community Server 8.0** (có thể cài kèm **MySQL Workbench**).
+   Ghi nhớ mật khẩu tài khoản `root` đã đặt khi cài đặt.
+3. Đảm bảo dịch vụ MySQL đang chạy (`Services` -> `MySQL80` -> `Running`).
+
+### Bước 2: Tạo database và dữ liệu mẫu
+Mở **MySQL Workbench**, mở file `database/schema.sql` rồi bấm nút tia sét (**Execute**) để chạy toàn bộ script.
+
+Hoặc chạy bằng CMD:
+```bat
+mysql -u root -p < database\schema.sql
+```
+*(Chỉ chạy phần `INSERT` một lần khi database mới tạo; nếu chạy lại trên dữ liệu đã có sẽ báo trùng biển số/GPLX.)*
+
+### Bước 3: Thêm MySQL Connector/J vào `lib/`
+1. Tải **MySQL Connector/J** (bản *Platform Independent*, file `.zip`) từ https://dev.mysql.com/downloads/connector/j/
+2. Giải nén và copy file `mysql-connector-j-8.x.x.jar` (hoặc `9.x.x.jar`) vào thư mục `lib/`.
+
+### Bước 4: Sửa mật khẩu kết nối MySQL
+Mở file `src/vn/autorent/util/DBConnection.java` và sửa giá trị `PASSWORD` (hoặc `USER`, `URL` nếu khác mặc định):
+
+```java
+private static final String USER = "root";
+private static final String PASSWORD = "mat_khau_mysql_cua_ban";
+```
+
+### Bước 5: Biên dịch và chạy chương trình
+Cách 1 (dùng file `.bat` — khuyến nghị):
+- Nhấp đúp `run.bat` (script sẽ **luôn xóa `out/` cũ và biên dịch lại mã mới** trước khi mở ứng dụng).
+- Nếu chỉ muốn kiểm tra biên dịch, nhấp đúp `build.bat`.
+
+Cách 2 (chạy bằng lệnh trong CMD tại thư mục dự án):
+```bat
+rmdir /s /q out
+mkdir out
+javac -encoding UTF-8 -cp "lib/*" -d out src\vn\autorent\App.java src\vn\autorent\model\*.java src\vn\autorent\util\*.java src\vn\autorent\dao\*.java src\vn\autorent\ui\*.java
+java -cp "out;lib/*" vn.autorent.App
+```
+
+> **Lưu ý nếu chạy bằng nút Run trong VS Code:** Sau khi cập nhật cấu trúc dự án, nhấn `Ctrl+Shift+P` → chọn **`Java: Clean Java Language Server Workspace`** → **Restart and delete** để VS Code xóa bộ `.class` cũ trong cache và nạp lại mã mới từ `src/`.
+
+## 4. Chức năng giao diện
+
+Cửa sổ chính có 4 tab: **Ô tô**, **Khách hàng**, **Hợp đồng thuê**, **Bảo dưỡng**.
+- Mỗi tab có bảng `JTable`, form nhập liệu, nút **Thêm**, **Sửa**, **Xóa**, **Làm mới** và ô **Tìm kiếm**.
+- Bấm vào một dòng trong bảng để đưa dữ liệu lên ô nhập liệu.
+- Tab **Hợp đồng thuê** và **Bảo dưỡng** chọn xe / khách hàng bằng `JComboBox` (tự làm mới khi chuyển tab).
+- Ở tab **Hợp đồng thuê**, **Tổng tiền** tự tính theo công thức: `số ngày thuê × giá thuê/ngày của xe`.
+- Ngày nhập theo định dạng `yyyy-MM-dd` (ví dụ `2026-12-27`), ngày kết thúc phải sau ngày bắt đầu.
+- Hỏi xác nhận trước khi xóa; nếu dữ liệu đang được bảng khác tham chiếu (khóa ngoại) hoặc trùng biển số/GPLX sẽ hiện thông báo tiếng Việt rõ ràng.
